@@ -113,6 +113,31 @@ def delete_course(course_id):
     else:
         abort(404, description="Course not found")
 
+@app.route('/api/courses/stats', methods=['GET'])
+def get_course_stats():
+    """Return statistics about courses."""
+    courses = load_courses()
+    
+    total_courses = len(courses)
+    status_count = {
+        "Not Started": 0,
+        "In Progress": 0,
+        "Completed": 0
+    }
+    
+    for course in courses:
+        status = course['status']
+        if status in status_count:
+            status_count[status] += 1
+    
+    stats = {
+        "total_courses": total_courses,
+        "status_count": status_count
+    }
+    
+    return jsonify(stats)
+
+
 # Error handlers
 @app.errorhandler(400)
 def bad_request(error):
